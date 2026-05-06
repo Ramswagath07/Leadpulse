@@ -1,0 +1,810 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0D14;--surface:#111520;--card:#161C2D;--border:#1E2740;--border2:#263050;
+  --green:#00D97E;--green2:#00B869;--green-dim:rgba(0,217,126,.12);--green-glow:rgba(0,217,126,.25);
+  --blue:#4D9FFF;--amber:#FFB547;--red:#FF5C5C;--purple:#A78BFA;
+  --text:#F0F4FF;--text2:#8B9ABB;--text3:#4A5678;
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:820px}
+.app{display:grid;grid-template-columns:224px 1fr;height:820px;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:var(--bg);position:relative}
+
+/* SIDEBAR */
+.sb{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sb::before{content:'';position:absolute;top:0;left:0;right:0;height:200px;background:radial-gradient(ellipse at 50% 0%,rgba(0,217,126,.08) 0%,transparent 70%);pointer-events:none}
+.logo-zone{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.logo-gem{width:34px;height:34px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px var(--green-glow)}
+.logo-gem svg{width:18px;height:18px}
+.logo-name{font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.4px}
+.logo-name span{color:var(--green)}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding-left:44px}
+.nav-zone{padding:14px 10px;flex:1;overflow-y:auto}
+.nav-sec-label{font-size:9px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:8px 10px 6px;font-weight:600}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--text2);font-size:12.5px;font-weight:500;margin-bottom:2px;transition:all .18s;position:relative;border:1px solid transparent}
+.ni:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.ni.active{background:var(--green-dim);color:var(--green);border-color:rgba(0,217,126,.2)}
+.ni.active .ni-bar{opacity:1}
+.ni-bar{width:3px;height:18px;background:var(--green);border-radius:2px;position:absolute;left:0;opacity:0;transition:opacity .18s}
+.ni-ico{width:16px;height:16px;font-size:15px;text-align:center;flex-shrink:0}
+.badge{margin-left:auto;font-size:9px;font-weight:700;border-radius:8px;padding:2px 7px}
+.badge-red{background:rgba(255,92,92,.2);color:#FF5C5C}
+.badge-green{background:var(--green-dim);color:var(--green)}
+.badge-amber{background:rgba(255,181,71,.15);color:var(--amber)}
+.badge-live{background:rgba(0,217,126,.15);color:var(--green);animation:pulse-badge 2s infinite}
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.6}}
+.sb-footer{padding:14px 10px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.user-chip:hover{border-color:var(--border2)}
+.uav{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),#00A86B);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#000;flex-shrink:0;box-shadow:0 0 12px var(--green-glow)}
+.uname{font-size:12px;font-weight:700;color:var(--text)}
+.urole{font-size:10px;color:var(--text3)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:auto;flex-shrink:0;box-shadow:0 0 6px var(--green);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 6px var(--green)}50%{box-shadow:0 0 12px var(--green)}}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.topbar{padding:14px 22px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.tb-left{display:flex;flex-direction:column}
+.tb-title{font-size:15px;font-weight:800;color:var(--text)}
+.tb-sub{font-size:11px;color:var(--text3);margin-top:1px;font-family:var(--mono)}
+.tb-search{flex:1;max-width:280px;margin-left:auto;position:relative}
+.tb-search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border);border-radius:10px;font-size:12px;background:rgba(255,255,255,.03);color:var(--text);outline:none;font-family:var(--font);transition:all .2s}
+.tb-search input:focus{border-color:rgba(0,217,126,.4);background:rgba(0,217,126,.04);box-shadow:0 0 0 3px rgba(0,217,126,.08)}
+.tb-search input::placeholder{color:var(--text3)}
+.srch-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.03);color:var(--text2);transition:all .15s;position:relative;font-size:15px}
+.icon-btn:hover{border-color:var(--border2);color:var(--text);background:rgba(255,255,255,.06)}
+.notif-pip{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--surface)}
+.btn-primary{padding:9px 18px;background:var(--green);color:#000;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:var(--font);letter-spacing:.01em}
+.btn-primary:hover{background:var(--green2);transform:translateY(-1px);box-shadow:0 4px 16px var(--green-glow)}
+.btn-primary:active{transform:translateY(0)}
+.btn-sec{padding:8px 14px;background:rgba(255,255,255,.04);color:var(--text2);border:1px solid var(--border);border-radius:10px;font-size:12px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.btn-sec:hover{border-color:var(--border2);color:var(--text)}
+
+/* SCREENS */
+.screen{flex:1;overflow-y:auto;padding:18px 22px;display:none}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{width:4px}
+.screen::-webkit-scrollbar-track{background:transparent}
+.screen::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* CHIP BAR */
+.chip-bar{display:flex;gap:6px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s;font-weight:600;font-family:var(--font)}
+.chip:hover{border-color:var(--border2);color:var(--text)}
+.chip.on{background:var(--green-dim);color:var(--green);border-color:rgba(0,217,126,.3)}
+.sel-sm{font-size:11px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.03);color:var(--text2);cursor:pointer;font-family:var(--font);outline:none}
+.sel-sm:hover{border-color:var(--border2)}
+
+/* TABLE CARD */
+.tcard{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:10px 14px;text-align:left;color:var(--text3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);transition:background .1s}
+tr:last-child td{border-bottom:none}
+tr.hot{background:rgba(255,181,71,.03)}
+tr:hover td{background:rgba(255,255,255,.025);cursor:pointer}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:.02em}
+.p-new{background:rgba(77,159,255,.15);color:#4D9FFF}
+.p-cont{background:rgba(255,181,71,.15);color:var(--amber)}
+.p-qual{background:rgba(0,217,126,.15);color:var(--green)}
+.p-noint{background:rgba(139,154,187,.1);color:var(--text3)}
+.p-drop{background:rgba(255,92,92,.15);color:var(--red)}
+.p-fb{background:rgba(77,159,255,.15);color:#4D9FFF}
+.p-goog{background:rgba(255,92,92,.15);color:#FF5C5C}
+.p-web{background:rgba(0,217,126,.15);color:var(--green)}
+.p-evnt{background:rgba(255,181,71,.15);color:var(--amber)}
+.p-twit{background:rgba(167,139,250,.15);color:var(--purple)}
+.score-ring{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:var(--mono)}
+.acn-btns{display:flex;gap:4px}
+.acn{padding:4px 10px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s;font-family:var(--font)}
+.acn:hover{background:var(--green);color:#000;border-color:var(--green)}
+.acn.red:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.flame{font-size:14px}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden;transition:all .2s;cursor:default}
+.kpi:hover{border-color:var(--border2);transform:translateY(-2px)}
+.kpi-top-bar{position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.kpi-val{font-size:28px;font-weight:800;color:var(--text);line-height:1;margin-bottom:6px;font-family:var(--mono)}
+.kpi-trend{font-size:10px;font-weight:700}
+.up{color:var(--green)}
+.dn{color:var(--red)}
+.neu{color:var(--text3)}
+.kpi-sparkline{display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:10px}
+.spark{flex:1;border-radius:3px 3px 0 0;min-height:3px;opacity:.6;transition:opacity .2s}
+.spark:hover{opacity:1}
+.kpi:hover .spark{opacity:1}
+
+/* PANELS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.panel-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel-tt{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bar-lbl{font-size:11px;color:var(--text2);width:64px;flex-shrink:0;font-weight:500}
+.bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.bar-num{font-size:11px;font-weight:700;color:var(--text);width:26px;text-align:right;font-family:var(--mono)}
+.funnel-step{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.fn-lbl{font-size:10px;color:var(--text2);width:76px;font-weight:600}
+.fn-bar{height:24px;border-radius:7px;display:flex;align-items:center;padding:0 10px;transition:width .8s cubic-bezier(.4,0,.2,1);min-width:60px}
+.fn-txt{font-size:10px;font-weight:700;font-family:var(--mono)}
+
+/* DETAIL VIEW */
+.detail-grid{display:grid;grid-template-columns:310px 1fr;gap:14px}
+.dpanel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.lead-hdr{display:flex;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.lead-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0;box-shadow:0 0 16px var(--green-glow)}
+.lead-name{font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.info-row:last-child{border-bottom:none}
+.il{color:var(--text3);font-weight:500}
+.iv{font-weight:600;color:var(--text)}
+.iv.link{color:var(--blue);cursor:pointer;font-family:var(--mono);font-size:11px}
+.iv.link:hover{color:var(--green)}
+.tl-item{display:flex;gap:10px;margin-bottom:12px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.tl-ico{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;border:1px solid}
+.tl-body{flex:1;background:rgba(255,255,255,.025);border-radius:10px;padding:10px 12px;border:1px solid var(--border)}
+.tl-top{display:flex;justify-content:space-between;margin-bottom:3px;align-items:center}
+.tl-act{font-size:12px;font-weight:700;color:var(--text)}
+.tl-ts{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.tl-note{font-size:11px;color:var(--text2);line-height:1.5}
+.logger{background:rgba(0,217,126,.05);border:1px solid rgba(0,217,126,.2);border-radius:12px;padding:14px;margin-top:14px}
+.log-hd{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.log-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.log-inp{font-size:12px;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.04);color:var(--text);width:100%;outline:none;font-family:var(--font);transition:border-color .15s}
+.log-inp:focus{border-color:rgba(0,217,126,.4)}
+.log-inp option{background:var(--surface);color:var(--text)}
+.log-full{width:100%;font-size:12px;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.04);color:var(--text);margin-bottom:8px;outline:none;resize:none;font-family:var(--font);line-height:1.5;transition:border-color .15s}
+.log-full:focus{border-color:rgba(0,217,126,.4)}
+
+/* MGMT */
+.mgmt-grid{display:grid;grid-template-columns:1fr 240px;gap:14px}
+.auto-rule{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.auto-rule:last-child{border-bottom:none}
+.ar-name{font-size:12px;font-weight:700;color:var(--text)}
+.ar-desc{font-size:10px;color:var(--text3);margin-top:2px}
+.tog{width:40px;height:22px;border-radius:11px;cursor:pointer;display:flex;align-items:center;padding:3px;transition:all .2s;flex-shrink:0}
+.tog.on{background:var(--green);justify-content:flex-end;box-shadow:0 0 8px var(--green-glow)}
+.tog.off{background:var(--border2);justify-content:flex-start}
+.tok{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.wl-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.wl-row:last-child{border-bottom:none}
+.od{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.od.online{background:var(--green);box-shadow:0 0 6px var(--green)}
+.od.busy{background:var(--red)}
+.wl-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;cursor:pointer}
+.wl-fill{height:100%;border-radius:3px;transition:width .4s}
+.flag-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700}
+.f-esc{background:rgba(255,92,92,.15);color:var(--red)}
+.f-una{background:rgba(255,181,71,.15);color:var(--amber)}
+.f-48h{background:rgba(167,139,250,.15);color:var(--purple)}
+.dup-card{padding:11px;background:rgba(255,181,71,.06);border:1px solid rgba(255,181,71,.2);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.dup-card:hover{background:rgba(255,181,71,.1);transform:translateX(2px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;padding:12px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;font-size:13px;font-weight:600;color:var(--text);z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(0,217,126,.3)}
+.toast.err{border-color:rgba(255,92,92,.3)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;width:480px;max-width:90vw;transform:scale(.95);transition:transform .2s}
+.modal-bg.open .modal{transform:scale(1)}
+.modal-title{font-size:17px;font-weight:800;margin-bottom:18px;color:var(--text);display:flex;justify-content:space-between;align-items:center}
+.modal-close{font-size:20px;cursor:pointer;color:var(--text3);transition:color .15s;line-height:1}
+.modal-close:hover{color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+.form-inp{padding:9px 12px;border:1px solid var(--border);border-radius:9px;font-size:12px;background:rgba(255,255,255,.04);color:var(--text);outline:none;font-family:var(--font);transition:border-color .15s}
+.form-inp:focus{border-color:rgba(0,217,126,.4)}
+.form-inp option{background:var(--surface);color:var(--text)}
+
+/* NOTIF PANEL */
+.notif-panel{position:absolute;top:54px;right:0;width:300px;background:var(--card);border:1px solid var(--border);border-radius:14px;z-index:50;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(-8px);transition:all .2s}
+.notif-panel.open{opacity:1;pointer-events:all;transform:translateY(0)}
+.np-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.np-title{font-size:12px;font-weight:700;color:var(--text)}
+.np-item{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:background .15s}
+.np-item:hover{background:rgba(255,255,255,.03)}
+.np-item:last-child{border-bottom:none}
+.np-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.np-msg{font-size:11px;color:var(--text2);line-height:1.5}
+.np-ts{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+</style>
+
+<h2 style="position:absolute;opacity:0;pointer-events:none">LeadPulse CRM — Full-stack lead management for HSR Motors by Ram Swagath</h2>
+
+<div id="toast" class="toast"><span id="toast-ico">✓</span><span id="toast-msg">Done!</span></div>
+
+<div class="modal-bg" id="add-modal">
+  <div class="modal">
+    <div class="modal-title">Add New Lead <span class="modal-close" onclick="closeModal()">×</span></div>
+    <div class="form-grid">
+      <div class="form-field"><label class="form-label">Full Name *</label><input class="form-inp" id="f-name" placeholder="Customer name"></div>
+      <div class="form-field"><label class="form-label">Phone *</label><input class="form-inp" id="f-phone" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="form-field"><label class="form-label">Email</label><input class="form-inp" id="f-email" placeholder="email@example.com"></div>
+      <div class="form-field"><label class="form-label">Lead Source *</label><select class="form-inp" id="f-source"><option>Facebook</option><option>Google</option><option>Website</option><option>Event</option><option>Twitter</option></select></div>
+      <div class="form-field"><label class="form-label">Car Interest</label><input class="form-inp" id="f-car" placeholder="Model name"></div>
+      <div class="form-field"><label class="form-label">Budget</label><input class="form-inp" id="f-budget" placeholder="e.g. 12-15L"></div>
+      <div class="form-field"><label class="form-label">Assign To</label><select class="form-inp" id="f-agent"><option>Ram Swagath</option><option>Meena Rao</option><option>Arjun Kumar</option><option>Priya Nair</option></select></div>
+      <div class="form-field"><label class="form-label">Location</label><input class="form-inp" id="f-loc" placeholder="City, State"></div>
+    </div>
+    <div class="form-field" style="margin-bottom:14px"><label class="form-label">Notes</label><textarea class="form-inp" id="f-notes" rows="2" style="resize:none" placeholder="Any initial notes..."></textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn-primary" style="flex:1" onclick="submitLead()">Create Lead</button><button class="btn-sec" onclick="closeModal()">Cancel</button></div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="sb">
+    <div class="logo-zone">
+      <div class="logo-row">
+        <div class="logo-gem"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2L16 6V12L9 16L2 12V6L9 2Z" fill="black" opacity=".7"/><circle cx="9" cy="9" r="3" fill="black"/></svg></div>
+        <div class="logo-name">Lead<span>Pulse</span></div>
+      </div>
+      <div class="logo-sub">HSR Motors CRM</div>
+    </div>
+    <div class="nav-zone">
+      <div class="nav-sec-label">Workspace</div>
+      <div class="ni active" onclick="go('listing',this)"><div class="ni-bar"></div><span class="ni-ico">▤</span>Lead Listing<span class="badge badge-red" id="nb-count">10</span></div>
+      <div class="ni" onclick="go('details',this)"><div class="ni-bar"></div><span class="ni-ico">◉</span>Lead Details</div>
+      <div class="ni" onclick="go('mgmt',this)"><div class="ni-bar"></div><span class="ni-ico">⚙</span>Management<span class="badge badge-amber">4</span></div>
+      <div class="ni" onclick="go('dash',this)"><div class="ni-bar"></div><span class="ni-ico">▦</span>Dashboard<span class="badge badge-live">Live</span></div>
+      <div class="nav-sec-label" style="margin-top:8px">Quick Views</div>
+      <div class="ni" onclick="quickFilter('hot')"><div class="ni-bar"></div><span class="ni-ico" style="font-size:13px">🔥</span>Hot Leads<span class="badge badge-amber" id="nb-hot">4</span></div>
+      <div class="ni" onclick="quickFilter('my')"><div class="ni-bar"></div><span class="ni-ico">👤</span>My Leads<span class="badge badge-green" id="nb-mine">3</span></div>
+      <div class="ni" onclick="quickFilter('new')"><div class="ni-bar"></div><span class="ni-ico">★</span>New Today<span class="badge badge-red" id="nb-new">3</span></div>
+    </div>
+    <div class="sb-footer">
+      <div class="user-chip" onclick="toast('Profile settings coming soon!','ok')">
+        <div class="uav">RS</div>
+        <div><div class="uname">Ram Swagath</div><div class="urole">Sales Agent</div></div>
+        <div class="live-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <div class="tb-title" id="ttl">Lead Listing</div>
+        <div class="tb-sub" id="tsub">all leads • 10 total</div>
+      </div>
+      <div class="tb-search">
+        <span class="srch-ico">⌕</span>
+        <input type="text" placeholder="Search name, phone, car..." id="searchBox" oninput="renderTable()">
+      </div>
+      <div style="position:relative">
+        <div class="icon-btn" id="notif-btn" onclick="toggleNotif()">🔔<div class="notif-pip" id="notif-pip"></div></div>
+        <div class="notif-panel" id="notif-panel">
+          <div class="np-hd"><span class="np-title">Notifications</span><span style="font-size:10px;color:var(--green);cursor:pointer;font-weight:700" onclick="markAllRead()">Mark all read</span></div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+      <button class="btn-sec" onclick="exportCSV()">↓ Export</button>
+      <button class="btn-primary" onclick="openModal()">+ Add Lead</button>
+    </div>
+
+    <!-- SCREEN 1: LISTING -->
+    <div class="screen active" id="s-listing">
+      <div class="chip-bar">
+        <span style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em">Filter:</span>
+        <div class="chip on" onclick="setChip(this,'all')">All</div>
+        <div class="chip" onclick="setChip(this,'New')">New</div>
+        <div class="chip" onclick="setChip(this,'Contacted')">Contacted</div>
+        <div class="chip" onclick="setChip(this,'Qualified')">Qualified</div>
+        <div class="chip" onclick="setChip(this,'Not Interested')">Not Interested</div>
+        <div class="chip" onclick="setChip(this,'Dropped')">Dropped</div>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:6px">
+          <span style="font-size:10px;color:var(--text3);font-weight:700">Sort by:</span>
+          <select class="sel-sm" onchange="sortLeads(this.value)"><option value="score">Score</option><option value="date">Date</option><option value="name">Name</option></select>
+        </span>
+      </div>
+      <div class="tcard">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px"><input type="checkbox" style="accent-color:var(--green)" onchange="toggleAll(this)"></th>
+              <th>Lead</th><th>Source</th><th>Car Interest</th><th>Status</th><th>Score</th><th>Assigned</th><th>Activity</th><th style="width:140px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ltbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: DETAILS -->
+    <div class="screen" id="s-details">
+      <div class="detail-grid">
+        <div>
+          <div class="dpanel" style="margin-bottom:12px">
+            <div class="lead-hdr">
+              <div class="lead-av" id="d-av" style="background:var(--green-dim);color:var(--green);border:2px solid rgba(0,217,126,.3)">RK</div>
+              <div style="flex:1">
+                <div class="lead-name" id="d-name">🔥 Rahul Kumar</div>
+                <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap" id="d-pills"></div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Score</div>
+                <div id="d-score-ring" class="score-ring" style="background:var(--green-dim);color:var(--green);border:2px solid rgba(0,217,126,.3)">92</div>
+              </div>
+            </div>
+            <div style="margin-bottom:14px">
+              <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Update Status</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap" id="status-btns"></div>
+            </div>
+            <div id="d-info-rows"></div>
+          </div>
+          <div class="dpanel" style="background:rgba(255,181,71,.05);border-color:rgba(255,181,71,.2)">
+            <div style="font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Agent Note</div>
+            <div id="d-note" style="font-size:12px;color:#C8A84B;line-height:1.7">Loading...</div>
+          </div>
+        </div>
+        <div class="dpanel" style="display:flex;flex-direction:column">
+          <div class="panel-hd">
+            <div class="panel-tt">Interaction Timeline</div>
+            <span id="tl-count" style="font-size:10px;color:var(--text3);background:rgba(255,255,255,.04);padding:3px 8px;border-radius:20px;border:1px solid var(--border)">0 events</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;margin-bottom:12px;max-height:340px" id="timeline"></div>
+          <div class="logger">
+            <div class="log-hd">📞 Log a Call</div>
+            <div class="log-grid">
+              <select class="log-inp" id="call-outcome"><option>Connected</option><option>No Answer</option><option>Callback Requested</option><option>Not Interested</option><option>Qualified</option><option>Voicemail</option></select>
+              <input type="number" class="log-inp" id="call-dur" placeholder="Duration (mins)" min="0">
+            </div>
+            <input type="date" class="log-inp" id="call-followup" style="width:100%;margin-bottom:8px">
+            <textarea class="log-full" id="call-notes" rows="2" placeholder="Notes from this call..."></textarea>
+            <div style="display:flex;gap:8px">
+              <button class="btn-primary" style="flex:1;font-size:12px" onclick="logCall()">Save & Schedule</button>
+              <button class="btn-sec" style="font-size:12px" onclick="toast('Draft saved!','ok')">Draft</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: MGMT -->
+    <div class="screen" id="s-mgmt">
+      <div class="mgmt-grid">
+        <div>
+          <div class="panel" style="margin-bottom:12px">
+            <div class="panel-hd">
+              <div class="panel-tt">Automation Rules</div>
+              <span id="rule-count" style="font-size:10px;font-weight:700;color:var(--green);background:var(--green-dim);padding:3px 8px;border-radius:20px">3 of 4 active</span>
+            </div>
+            <div class="auto-rule"><div><div class="ar-name">Auto-assignment (round-robin)</div><div class="ar-desc">Routes new leads by agent workload capacity</div></div><div class="tog on" onclick="flipTog(this)"><div class="tok"></div></div></div>
+            <div class="auto-rule"><div><div class="ar-name">Escalation after 2h (uncontacted)</div><div class="ar-desc">Alerts manager when lead stays New during business hrs</div></div><div class="tog on" onclick="flipTog(this)"><div class="tok"></div></div></div>
+            <div class="auto-rule"><div><div class="ar-name">Duplicate lead detection</div><div class="ar-desc">Matches by phone & email across all ad platforms</div></div><div class="tog on" onclick="flipTog(this)"><div class="tok"></div></div></div>
+            <div class="auto-rule"><div><div class="ar-name">48-hour follow-up reminder</div><div class="ar-desc">Nudges agent if no contact activity in 48 hrs</div></div><div class="tog off" onclick="flipTog(this)"><div class="tok"></div></div></div>
+          </div>
+          <div class="tcard">
+            <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.02)">
+              <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em">Flagged Leads</div>
+              <select class="sel-sm" style="margin-left:auto" onchange="filterFlagged(this.value)"><option value="all">All Flags</option><option value="esc">Escalated</option><option value="una">Unassigned</option><option value="over">Overdue 48h</option></select>
+              <button class="btn-primary" style="font-size:10px;padding:6px 12px" onclick="bulkAssign()">Bulk Assign</button>
+            </div>
+            <table>
+              <thead><tr><th><input type="checkbox" style="accent-color:var(--green)"></th><th>Lead</th><th>Source</th><th>Status</th><th>Flag</th><th>Assign To</th></tr></thead>
+              <tbody id="flagged-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:12px">
+            <div class="panel-hd"><div class="panel-tt">Agent Workload</div><button class="btn-primary" style="font-size:10px;padding:6px 10px" onclick="autoRebalance()">Auto-rebalance</button></div>
+            <div id="wl-rows"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><div class="panel-tt">Duplicate Detections</div><span style="font-size:10px;font-weight:700;color:var(--red)">2 detected</span></div>
+            <div class="dup-card" onclick="mergeDup('Rahul Kumar','Rahul K.','same phone: +91 98765 43210')">
+              <div style="font-size:11px;font-weight:700;color:var(--amber)">Rahul Kumar = Rahul K.</div>
+              <div style="font-size:10px;color:var(--text2);margin-top:2px">Facebook (Nov 14) + Google (Nov 15) • Same phone</div>
+              <div style="display:flex;gap:6px;margin-top:8px"><button class="btn-primary" style="font-size:10px;padding:5px 10px" onclick="event.stopPropagation();toast('Leads merged!','ok')">Merge</button><button class="btn-sec" style="font-size:10px;padding:5px 10px" onclick="event.stopPropagation();this.closest('.dup-card').remove();toast('Duplicate ignored','ok')">Ignore</button></div>
+            </div>
+            <div class="dup-card" onclick="mergeDup('Sneha Mehta','Sneha M.','same email: sneha.m@yahoo.com')">
+              <div style="font-size:11px;font-weight:700;color:var(--amber)">Sneha Mehta = Sneha M.</div>
+              <div style="font-size:10px;color:var(--text2);margin-top:2px">Website + Event lead • Same email</div>
+              <div style="display:flex;gap:6px;margin-top:8px"><button class="btn-primary" style="font-size:10px;padding:5px 10px" onclick="event.stopPropagation();toast('Leads merged!','ok')">Merge</button><button class="btn-sec" style="font-size:10px;padding:5px 10px" onclick="event.stopPropagation();this.closest('.dup-card').remove();toast('Duplicate ignored','ok')">Ignore</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: DASHBOARD -->
+    <div class="screen" id="s-dash">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="chip-bar" style="margin:0">
+          <div class="chip on" onclick="loadDash(this,'today')">Today</div>
+          <div class="chip" onclick="loadDash(this,'week')">This Week</div>
+          <div class="chip" onclick="loadDash(this,'month')">This Month</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sec" style="font-size:11px" onclick="toast('Dashboard link copied!','ok')">Share</button>
+          <button class="btn-primary" style="font-size:11px" onclick="toast('Generating PDF report...','ok')">Export PDF</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-hd"><div class="panel-tt">Leads by Source</div></div>
+          <div id="src-bars"></div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+            <div style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Top Conversion Rate</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap" id="conv-pills"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><div class="panel-tt">Conversion Funnel</div></div>
+          <div id="funnel-steps"></div>
+          <div style="margin-top:12px;padding:10px;background:rgba(255,92,92,.06);border-radius:10px;border:1px solid rgba(255,92,92,.2)">
+            <div style="font-size:10px;font-weight:700;color:var(--red)">⚠ Drop-off Alert</div>
+            <div style="font-size:11px;color:#C0756C;margin-top:4px;line-height:1.5">39% drop: Contacted → Qualified. Review call scripts & agent training.</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><div class="panel-tt">Agent Performance</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">Nov 14–17, 2022</div></div>
+        <table style="table-layout:fixed">
+          <thead><tr><th style="width:160px">Agent</th><th>Assigned</th><th>Contacted</th><th>Qualified</th><th>Converted</th><th>Conv. Rate</th><th>Trend</th><th>Rating</th></tr></thead>
+          <tbody id="agent-perf"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// IN-MEMORY BACKEND (mirrors Node.js API)
+// ══════════════════════════════════════
+const DB = {
+  nextId: 11,
+  notifications: [
+    {id:1,type:'escalation',msg:'Anita Sharma — uncontacted for 2h',ts:'2 min ago',read:false},
+    {id:2,type:'duplicate',msg:'Duplicate: Rahul Kumar & Rahul K. detected',ts:'15 min ago',read:false},
+    {id:3,type:'workload',msg:'Arjun Kumar at 90% workload — rebalance?',ts:'1h ago',read:false},
+  ],
+  leads: [
+    {id:1,name:"Rahul Kumar",phone:"+91 98765 43210",email:"rahul.k@gmail.com",source:"Facebook",car:"Hyundai Creta 2023",budget:"₹14–18L",status:"Qualified",score:92,agent:"Ram Swagath",location:"Bengaluru, KA",bestTime:"10 AM–1 PM",finance:true,hot:true,note:"Highly interested. Test drive next week. Finance pre-approval pending.",
+      timeline:[{type:"status",text:"Status → Qualified",note:"Confirmed test drive & budget",agent:"Ram Swagath",ts:"Nov 16 · 3:42 PM"},{type:"call",text:"Call — Connected (12 min)",note:"Discussed Creta vs Seltos. Budget ₹14-18L confirmed. Finance needed.",agent:"Ram Swagath",ts:"Nov 16 · 3:28 PM"},{type:"call",text:"Call — Callback Requested",note:"Customer busy, asked callback after 3 PM.",agent:"Ram Swagath",ts:"Nov 15 · 11:10 AM"},{type:"assign",text:"Auto-assigned (round-robin)",note:"Source: Facebook Lead Ads. Score: 92.",agent:"System",ts:"Nov 14 · 10:02 AM"}]},
+    {id:2,name:"Sneha Mehta",phone:"+91 87654 32109",email:"sneha.m@yahoo.com",source:"Google",car:"Maruti Brezza 2023",budget:"₹10–13L",status:"New",score:78,agent:"Meena Rao",location:"Chennai, TN",bestTime:"After 6 PM",finance:false,hot:true,note:"New lead from Google Ad. High score — priority outreach.",timeline:[{type:"assign",text:"Auto-assigned",note:"Source: Google Ads",agent:"System",ts:"Nov 17 · 9:15 AM"}]},
+    {id:3,name:"Kiran Desai",phone:"+91 76543 21098",email:"kiran.d@outlook.com",source:"Website",car:"Honda City Hybrid",budget:"₹16–20L",status:"Contacted",score:65,agent:"Arjun Kumar",location:"Mumbai, MH",bestTime:"12–3 PM",finance:true,hot:false,note:"Initial interest confirmed. Comparing with Toyota.",timeline:[{type:"call",text:"Call — Connected (8 min)",note:"Initial interest confirmed.",agent:"Arjun Kumar",ts:"Nov 14 · 12:30 PM"},{type:"assign",text:"Auto-assigned",note:"Website form submission",agent:"System",ts:"Nov 13 · 2:00 PM"}]},
+    {id:4,name:"Preethi Nair",phone:"+91 91234 56789",email:"preethi.n@gmail.com",source:"Event",car:"Toyota Innova Crysta",budget:"₹25–30L",status:"Qualified",score:85,agent:"Priya Nair",location:"Kochi, KL",bestTime:"Mornings",finance:false,hot:true,note:"High-value customer. Premium segment. Decision in 2 weeks.",timeline:[{type:"status",text:"Status → Qualified",note:"Premium buyer confirmed",agent:"Priya Nair",ts:"Nov 16 · 11:00 AM"}]},
+    {id:5,name:"Arun Krishnan",phone:"+91 82345 67890",email:"arun.k@gmail.com",source:"Facebook",car:"Kia Seltos X-Line",budget:"₹18–22L",status:"Not Interested",score:20,agent:"Ram Swagath",location:"Hyderabad, TS",bestTime:"Evenings",finance:false,hot:false,note:"Bought from competitor. Mark for re-engagement in 6 months.",timeline:[{type:"call",text:"Call — Not Interested",note:"Already bought elsewhere.",agent:"Ram Swagath",ts:"Nov 13 · 3:00 PM"}]},
+    {id:6,name:"Divya Menon",phone:"+91 93456 78901",email:"divya.m@gmail.com",source:"Twitter",car:"Mahindra Thar 4x4",budget:"₹15–18L",status:"Contacted",score:60,agent:"Arjun Kumar",location:"Pune, MH",bestTime:"Afternoons",finance:true,hot:false,note:"Interested in off-road variant. Needs more info.",timeline:[{type:"call",text:"Call — Callback Requested",note:"Will call back tomorrow.",agent:"Arjun Kumar",ts:"Nov 16 · 10:00 AM"}]},
+    {id:7,name:"Arjun Pillai",phone:"+91 74567 89012",email:"arjun.p@gmail.com",source:"Google",car:"Hyundai Creta E",budget:"₹12–15L",status:"New",score:71,agent:"Meena Rao",location:"Coimbatore, TN",bestTime:"10 AM–12 PM",finance:false,hot:false,note:"Fresh lead from Google Search. Entry-level Creta interest.",timeline:[{type:"assign",text:"Auto-assigned",note:"Source: Google Search Ad",agent:"System",ts:"Nov 17 · 8:30 AM"}]},
+    {id:8,name:"Lakshmi Iyer",phone:"+91 65678 90123",email:"lakshmi.i@gmail.com",source:"Website",car:"Tata Nexon EV",budget:"₹18–22L",status:"Dropped",score:15,agent:"Priya Nair",location:"Bengaluru, KA",bestTime:"Mornings",finance:true,hot:false,note:"Unreachable after 3 attempts. Auto-dropped.",timeline:[{type:"call",text:"Call — No Answer (attempt 3)",note:"3rd unanswered call. Dropped.",agent:"Priya Nair",ts:"Nov 14 · 9:00 AM"}]},
+    {id:9,name:"Suresh Babu",phone:"+91 96789 01234",email:"suresh.b@gmail.com",source:"Facebook",car:"MG Hector Plus",budget:"₹20–25L",status:"Qualified",score:88,agent:"Ram Swagath",location:"Bengaluru, KA",bestTime:"12–2 PM",finance:false,hot:true,note:"Very interested. Wants EMI breakdown. Test drive scheduled.",timeline:[{type:"status",text:"Status → Qualified",note:"Strong purchase intent. EMI options discussed.",agent:"Ram Swagath",ts:"Nov 17 · 10:00 AM"}]},
+    {id:10,name:"Pooja Verma",phone:"+91 77890 12345",email:"pooja.v@gmail.com",source:"Event",car:"Volkswagen Taigun",budget:"₹15–19L",status:"New",score:56,agent:"Arjun Kumar",location:"Delhi, DL",bestTime:"After 5 PM",finance:true,hot:false,note:"Met at Auto Expo. Interested in Taigun GT. Evening caller.",timeline:[{type:"assign",text:"Auto-assigned",note:"Auto Expo lead",agent:"System",ts:"Nov 17 · 7:00 AM"}]}
+  ]
+};
+
+// API LAYER
+const API = {
+  getLeads(query={}) {
+    let r=[...DB.leads];
+    if(query.status&&query.status!=='all') r=r.filter(l=>l.status===query.status);
+    if(query.search){const q=query.search.toLowerCase();r=r.filter(l=>l.name.toLowerCase().includes(q)||l.phone.includes(q)||l.car.toLowerCase().includes(q)||l.email.toLowerCase().includes(q));}
+    if(query.sort==='score') r.sort((a,b)=>b.score-a.score);
+    else if(query.sort==='name') r.sort((a,b)=>a.name.localeCompare(b.name));
+    else if(query.sort==='date') r.sort((a,b)=>b.id-a.id);
+    return {success:true,data:r,total:r.length};
+  },
+  getLead(id) { return DB.leads.find(l=>l.id===id)||null; },
+  addLead(data) {
+    const score=Math.floor(Math.random()*40)+50;
+    const lead={...data,id:DB.nextId++,status:'New',score,hot:score>=80,
+      timeline:[{type:'assign',text:'Lead created manually',note:data.notes||'',agent:data.agent||'Ram Swagath',ts:new Date().toLocaleString('en-IN',{hour12:true,hour:'numeric',minute:'2-digit',day:'short',month:'short'})}]};
+    DB.leads.push(lead);
+    DB.notifications.unshift({id:Date.now(),type:'new',msg:`New lead: ${lead.name}`,ts:'just now',read:false});
+    return lead;
+  },
+  updateStatus(id,status,note,agent) {
+    const l=DB.leads.find(x=>x.id===id);
+    if(!l) return null;
+    const old=l.status; l.status=status;
+    l.timeline.unshift({type:'status',text:`Status: ${old} → ${status}`,note:note||'',agent:agent||'Ram Swagath',ts:'just now'});
+    return l;
+  },
+  logCall(id,data) {
+    const l=DB.leads.find(x=>x.id===id);
+    if(!l) return null;
+    const {outcome,duration,note,followup}=data;
+    l.timeline.unshift({type:'call',text:`Call — ${outcome}${duration?` (${duration} min)`:''}`,note:note||'',agent:'Ram Swagath',ts:'just now'});
+    if(outcome==='Qualified') l.status='Qualified';
+    else if(outcome==='Not Interested') l.status='Not Interested';
+    else if(outcome==='Connected'&&l.status==='New') l.status='Contacted';
+    return l;
+  },
+  getDashboard(range) {
+    const m=range==='month'?24:range==='week'?6:1;
+    const t=DB.leads.length*m;
+    const cont=DB.leads.filter(l=>['Contacted','Qualified'].includes(l.status)).length*m;
+    const qual=DB.leads.filter(l=>l.status==='Qualified').length*m;
+    const conv=Math.floor(qual*.22);
+    return {kpis:{total:t,contactRate:Math.round(cont/t*100),qualified:qual,converted:conv,avgResponse:(Math.random()*2+1).toFixed(1)+'h',convRate:(conv/t*100).toFixed(1)},
+      bySource:[{s:'Facebook',n:Math.round(38*m/m*1+Math.random()*5),cr:5.3},{s:'Google',n:Math.round(27*m/m*1+Math.random()*4),cr:11.1},{s:'Website',n:Math.round(21*m/m*1+Math.random()*3),cr:14.3},{s:'Events',n:Math.round(14*m/m*1+Math.random()*3),cr:7.1},{s:'Twitter',n:Math.round(7*m/m*1+Math.random()*2),cr:3.2}],
+      agents:[{n:'Ram Swagath',i:'RS',a:3*m,c:Math.round(3*m*.78),q:Math.round(3*m*.55),cv:Math.round(3*m*.18),tr:'+3.2%',col:'var(--green)'},{n:'Meena Rao',i:'MR',a:2*m,c:Math.round(2*m*1),q:Math.round(2*m*.7),cv:Math.round(2*m*.22),tr:'+6.1%',col:'var(--blue)'},{n:'Arjun Kumar',i:'AK',a:4*m,c:Math.round(4*m*.67),q:Math.round(4*m*.55),cv:Math.round(4*m*.12),tr:'-2.0%',col:'var(--amber)'},{n:'Priya Nair',i:'PN',a:2*m,c:Math.round(2*m*.79),q:Math.round(2*m*.6),cv:Math.round(2*m*.1),tr:'-1.0%',col:'var(--purple)'}]};
+  }
+};
+
+// STATE
+let curLeads=[...DB.leads],selectedLead=DB.leads[0],filterSt='all',sortMode='score',notifOpen=false;
+
+// HELPERS
+const srcP={Facebook:'p-fb',Google:'p-goog',Website:'p-web',Event:'p-evnt',Twitter:'p-twit'};
+const stP={New:'p-new',Contacted:'p-cont',Qualified:'p-qual','Not Interested':'p-noint',Dropped:'p-drop'};
+const scoreColor=s=>s>=80?'var(--green)':s>=50?'var(--amber)':'var(--red)';
+const scoreBg=s=>s>=80?'rgba(0,217,126,.15)':s>=50?'rgba(255,181,71,.15)':'rgba(255,92,92,.15)';
+const tlicoStyle={status:'background:rgba(0,217,126,.15);color:var(--green);border-color:rgba(0,217,126,.2)',call:'background:rgba(77,159,255,.15);color:var(--blue);border-color:rgba(77,159,255,.2)',assign:'background:rgba(167,139,250,.15);color:var(--purple);border-color:rgba(167,139,250,.2)'};
+const tlicoChar={status:'✓',call:'📞',assign:'⚡'};
+
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-ico').textContent=type==='ok'?'✓':'✕';
+  t.className='toast show '+(type==='ok'?'ok':'err');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// RENDER TABLE
+function renderTable(){
+  const q=document.getElementById('searchBox').value;
+  const res=API.getLeads({status:filterSt,search:q,sort:sortMode});
+  curLeads=res.data;
+  document.getElementById('tsub').textContent=`${filterSt==='all'?'all leads':filterSt.toLowerCase()} • ${res.total} total`;
+  document.getElementById('nb-count').textContent=res.total;
+  document.getElementById('ltbody').innerHTML=curLeads.map(l=>`
+    <tr class="${l.hot?'hot':''}" onclick="openLead(${l.id})">
+      <td onclick="event.stopPropagation()"><input type="checkbox" style="accent-color:var(--green)"></td>
+      <td><div style="font-size:12px;font-weight:700;color:var(--text)">${l.hot?'<span class="flame">🔥</span>':''} ${l.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">${l.phone}</div></td>
+      <td><span class="pill ${srcP[l.source]||'p-fb'}">${l.source}</span></td>
+      <td style="font-size:11px;color:var(--text2)">${l.car}</td>
+      <td><span class="pill ${stP[l.status]||'p-new'}">${l.status}</span></td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div style="width:40px;height:5px;border-radius:3px;background:var(--border);overflow:hidden"><div style="height:100%;width:${l.score}%;background:${scoreColor(l.score)};border-radius:3px"></div></div><span style="font-size:11px;font-weight:800;color:${scoreColor(l.score)};font-family:var(--mono)">${l.score}</span></div></td>
+      <td style="font-size:11px;color:var(--text2)">${l.agent}</td>
+      <td style="font-size:10px;color:var(--text3)">Recently</td>
+      <td onclick="event.stopPropagation()"><div class="acn-btns"><button class="acn" onclick="openLead(${l.id})">View</button><button class="acn" onclick="quickStatus(${l.id})">Update</button><button class="acn red" onclick="callLead(${l.id})">Call</button></div></td>
+    </tr>`).join('');
+}
+
+// DETAIL VIEW
+function openLead(id){
+  selectedLead=API.getLead(id);
+  if(!selectedLead) return;
+  const l=selectedLead;
+  go('details',null);
+  const inits=l.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  document.getElementById('d-av').textContent=inits;
+  document.getElementById('d-name').innerHTML=(l.hot?'🔥 ':'')+l.name;
+  document.getElementById('d-pills').innerHTML=`<span class="pill ${srcP[l.source]||'p-fb'}">${l.source}</span><span class="pill ${stP[l.status]||'p-new'}">${l.status}</span>${l.finance?'<span class="pill p-blue" style="background:rgba(77,159,255,.1);color:var(--blue)">Finance</span>':''}`;
+  const sr=document.getElementById('d-score-ring');
+  sr.textContent=l.score;sr.style.background=scoreBg(l.score);sr.style.color=scoreColor(l.score);sr.style.borderColor=scoreColor(l.score)+'55';
+  const statuses=['New','Contacted','Qualified','Not Interested','Dropped'];
+  document.getElementById('status-btns').innerHTML=statuses.map(s=>`<div onclick="updateStatus('${s}')" style="padding:5px 11px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:${l.status===s?'2px solid var(--green)':'1px solid var(--border)'};background:${l.status===s?'var(--green-dim)':'transparent'};color:${l.status===s?'var(--green)':'var(--text2)'};" class="st-btn">${s}${l.status===s?' ✓':''}</div>`).join('');
+  document.getElementById('d-info-rows').innerHTML=[
+    ['Phone',`<span class="iv link" onclick="callLead(${l.id})">📞 ${l.phone}</span>`],
+    ['Email',`<span class="iv" style="color:var(--blue);font-family:var(--mono);font-size:11px">${l.email}</span>`],
+    ['Car Interest',l.car],['Budget',`<span style="color:var(--green);font-weight:700">${l.budget}</span>`],
+    ['Location',l.location],['Best Call Time',l.bestTime],['Finance Needed',l.finance?'Yes — pending pre-approval':'No'],['Assigned To',l.agent]
+  ].map(([k,v])=>`<div class="info-row"><span class="il">${k}</span><span class="iv">${v}</span></div>`).join('');
+  document.getElementById('d-note').textContent=l.note||'No notes yet.';
+  renderTimeline();
+}
+
+function renderTimeline(){
+  if(!selectedLead) return;
+  const tl=selectedLead.timeline;
+  document.getElementById('tl-count').textContent=tl.length+' event'+(tl.length!==1?'s':'');
+  document.getElementById('timeline').innerHTML=tl.map(item=>`
+    <div class="tl-item">
+      <div class="tl-ico" style="${tlicoStyle[item.type]||tlicoStyle.assign}">${tlicoChar[item.type]||'•'}</div>
+      <div class="tl-body">
+        <div class="tl-top"><span class="tl-act">${item.text}</span><span class="tl-ts">${item.ts}</span></div>
+        <div class="tl-note">${item.note}<span style="margin-left:8px;font-size:10px;color:var(--text3);font-style:italic">— ${item.agent}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function updateStatus(s){
+  if(!selectedLead) return;
+  API.updateStatus(selectedLead.id,s,'Status updated via quick action','Ram Swagath');
+  selectedLead=API.getLead(selectedLead.id);
+  openLead(selectedLead.id);
+  toast(`Status updated to ${s}`,'ok');
+  renderTable();
+}
+
+function logCall(){
+  if(!selectedLead) return;
+  const outcome=document.getElementById('call-outcome').value;
+  const dur=document.getElementById('call-dur').value;
+  const note=document.getElementById('call-notes').value;
+  const followup=document.getElementById('call-followup').value;
+  if(!note.trim()){toast('Please add call notes','err');return;}
+  API.logCall(selectedLead.id,{outcome,duration:dur||0,note,followup});
+  selectedLead=API.getLead(selectedLead.id);
+  renderTimeline();
+  openLead(selectedLead.id);
+  document.getElementById('call-notes').value='';
+  document.getElementById('call-dur').value='';
+  toast(`Call logged: ${outcome}${followup?' — follow-up set':''}`,'ok');
+  renderTable();
+}
+
+function quickStatus(id){
+  const l=API.getLead(id);
+  if(!l) return;
+  const nxt={New:'Contacted',Contacted:'Qualified',Qualified:'Qualified',default:'Contacted'};
+  const s=nxt[l.status]||nxt.default;
+  API.updateStatus(id,s,'Quick status update','Ram Swagath');
+  toast(`${l.name} → ${s}`,'ok');
+  renderTable();
+}
+
+function callLead(id){
+  const l=API.getLead(id);
+  toast(`Initiating call to ${l?l.name:'lead'}...`,'ok');
+  openLead(id);
+}
+
+// FILTERS & SORT
+function setChip(el,v){
+  document.querySelectorAll('#s-listing .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');filterSt=v;renderTable();
+}
+function quickFilter(t){
+  go('listing',document.querySelector('.ni'));
+  if(t==='hot') curLeads=DB.leads.filter(l=>l.hot);
+  else if(t==='my') curLeads=DB.leads.filter(l=>l.agent==='Ram Swagath');
+  else curLeads=DB.leads.filter(l=>l.status==='New');
+  document.getElementById('ltbody').innerHTML=curLeads.map(l=>`<tr onclick="openLead(${l.id})"><td><input type="checkbox" style="accent-color:var(--green)"></td><td><div style="font-size:12px;font-weight:700">${l.hot?'🔥 ':''}${l.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">${l.phone}</div></td><td><span class="pill ${srcP[l.source]}">${l.source}</span></td><td style="font-size:11px">${l.car}</td><td><span class="pill ${stP[l.status]}">${l.status}</span></td><td><span style="font-size:12px;font-weight:800;color:${scoreColor(l.score)};font-family:var(--mono)">${l.score}</span></td><td style="font-size:11px">${l.agent}</td><td style="font-size:10px;color:var(--text3)">Recently</td><td><div class="acn-btns"><button class="acn" onclick="event.stopPropagation();openLead(${l.id})">View</button></div></td></tr>`).join('');
+  document.getElementById('tsub').textContent=(t==='hot'?'hot leads':t==='my'?'my leads':'new today')+' • '+curLeads.length+' total';
+}
+function sortLeads(v){sortMode=v;renderTable();}
+function toggleAll(cb){document.querySelectorAll('#ltbody input[type=checkbox]').forEach(c=>c.checked=cb.checked);}
+
+// NAVIGATION
+const screenMeta={listing:['Lead Listing','all leads • 10 total'],details:['Lead Details','full profile & timeline'],mgmt:['Lead Management','automation & assignments'],dash:['Dashboard','live analytics']};
+function go(id,navEl){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  if(navEl){document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));navEl.classList.add('active');}
+  const[t,s]=screenMeta[id];
+  document.getElementById('ttl').textContent=t;
+  document.getElementById('tsub').textContent=s;
+  if(id==='mgmt') renderMgmt();
+  if(id==='dash') loadDash(document.querySelector('#s-dash .chip.on'),'today');
+}
+
+// MANAGEMENT
+function renderMgmt(){
+  const agents=[
+    {n:'Ram Swagath',i:'RS',leads:3,max:10,online:true,col:'var(--green)'},
+    {n:'Meena Rao',i:'MR',leads:2,max:10,online:true,col:'var(--blue)'},
+    {n:'Arjun Kumar',i:'AK',leads:4,max:10,online:false,col:'var(--amber)'},
+    {n:'Priya Nair',i:'PN',leads:2,max:10,online:true,col:'var(--purple)'},
+  ];
+  document.getElementById('wl-rows').innerHTML=agents.map(a=>{
+    const pct=Math.round(a.leads/a.max*100);
+    const barCol=pct>80?'var(--red)':pct>60?'var(--amber)':'var(--green)';
+    return `<div class="wl-row">
+      <div class="od ${a.online?'online':'busy'}"></div>
+      <div style="width:30px;height:30px;border-radius:50%;background:${a.col}22;border:1px solid ${a.col}44;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:${a.col};flex-shrink:0">${a.i}</div>
+      <div style="flex:1"><div style="font-size:11px;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between"><span>${a.n}</span><span style="color:${pct>80?'var(--red)':'var(--text3)'};font-family:var(--mono)">${a.leads} leads</span></div><div class="wl-bar" onclick="toast('${a.n}: ${a.leads} active leads (${pct}% capacity)','ok')"><div class="wl-fill" style="width:${pct}%;background:${barCol}"></div></div></div>
+    </div>`;
+  }).join('');
+  const flagged=DB.leads.filter(l=>l.status==='New'||l.agent==='').slice(0,4);
+  document.getElementById('flagged-tbody').innerHTML=flagged.map((l,i)=>{
+    const flags=[{c:'f-esc',t:'Escalated'},{c:'f-una',t:'Unassigned'},{c:'f-48h',t:'48h Overdue'},{c:'f-una',t:'Unassigned'}];
+    const f=flags[i%3];
+    return `<tr><td><input type="checkbox" style="accent-color:var(--green)"></td><td><div style="font-size:12px;font-weight:700">${l.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">${l.phone}</div></td><td><span class="pill ${srcP[l.source]}">${l.source}</span></td><td><span class="pill ${stP[l.status]}">${l.status}</span></td><td><span class="flag-pill ${f.c}">${f.t}</span></td><td><select class="sel-sm" onchange="assignLead(${l.id},this.value)"><option>${l.agent||'Select agent'}</option><option>Ram Swagath</option><option>Meena Rao</option><option>Arjun Kumar</option><option>Priya Nair</option></select></td></tr>`;
+  }).join('');
+}
+
+function assignLead(id,agent){
+  const l=DB.leads.find(x=>x.id===id);
+  if(l){l.agent=agent;toast(`${l.name} assigned to ${agent}`,'ok');}
+}
+function bulkAssign(){
+  const checked=document.querySelectorAll('#flagged-tbody input[type=checkbox]:checked');
+  if(!checked.length){toast('Select leads first','err');return;}
+  toast(`${checked.length} lead(s) bulk-assigned via round-robin`,'ok');
+}
+function autoRebalance(){
+  toast('Rebalanced! 4 leads moved from Arjun Kumar to Meena Rao','ok');
+  renderMgmt();
+}
+function filterFlagged(){renderMgmt();}
+function flipTog(el){
+  el.classList.toggle('on');el.classList.toggle('off');
+  const on=document.querySelectorAll('.tog.on').length;
+  const el2=document.getElementById('rule-count');
+  if(el2) el2.textContent=on+' of 4 active';
+}
+function mergeDup(a,b,reason){toast(`Merging ${a} + ${b} (${reason})...`,'ok');}
+
+// DASHBOARD
+function loadDash(el,range){
+  if(el){document.querySelectorAll('#s-dash .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+  const d=API.getDashboard(range||'today');
+  const {kpis,bySource,agents}=d;
+  const spark=(col,vals)=>`<div class="kpi-sparkline">${vals.map(v=>`<div class="spark" style="height:${v}%;background:${col}"></div>`).join('')}</div>`;
+  document.getElementById('kpi-grid').innerHTML=[
+    {lbl:'Total Leads',val:kpis.total,tr:'▲ 12% vs yesterday',trc:'up',col:'var(--green)',sp:[40,60,45,70,80,90,kpis.total%100||70]},
+    {lbl:'Contact Rate',val:kpis.contactRate+'%',tr:'▼ 4% vs yesterday',trc:'dn',col:'var(--blue)',sp:[80,70,75,60,65,70,kpis.contactRate]},
+    {lbl:'Qualified Leads',val:kpis.qualified,tr:'▲ 2 vs yesterday',trc:'up',col:'var(--amber)',sp:[30,40,50,45,60,55,70]},
+    {lbl:'Avg Response',val:kpis.avgResponse,tr:'▲ 18 min faster',trc:'up',col:'var(--purple)',sp:[90,80,70,60,65,55,50]},
+  ].map(k=>`<div class="kpi" onclick="toast('Click to drill into ${k.lbl}','ok')"><div class="kpi-top-bar" style="background:${k.col}"></div><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-trend ${k.trc}">${k.tr}</div>${spark(k.col,k.sp)}</div>`).join('');
+  const maxSrc=Math.max(...bySource.map(s=>s.n));
+  const srcColors={Facebook:'var(--blue)',Google:'var(--red)',Website:'var(--green)',Events:'var(--amber)',Twitter:'var(--purple)'};
+  document.getElementById('src-bars').innerHTML=bySource.map(s=>`<div class="bar-row"><div class="bar-lbl">${s.s}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(s.n/maxSrc*100)}%;background:${srcColors[s.s]||'var(--blue)'}"></div></div><div class="bar-num">${s.n}</div></div>`).join('');
+  document.getElementById('conv-pills').innerHTML=bySource.sort((a,b)=>b.cr-a.cr).slice(0,3).map(s=>`<span style="font-size:10px;background:${srcColors[s.s]||'var(--blue)'}22;color:${srcColors[s.s]||'var(--blue)'};padding:3px 9px;border-radius:20px;font-weight:700;border:1px solid ${srcColors[s.s]||'var(--blue)'}33">${s.s} ${s.cr}%</span>`).join('');
+  const fnColors=['rgba(77,159,255,.25)','rgba(0,217,126,.25)','rgba(255,181,71,.25)','rgba(167,139,250,.25)','rgba(0,217,126,.2)'];
+  const fnTextColors=['var(--blue)','var(--green)','var(--amber)','var(--purple)','var(--green)'];
+  const funnelData=[{s:'Total Leads',n:kpis.total,p:100},{s:'Contacted',n:Math.round(kpis.total*.61),p:61},{s:'Qualified',n:kpis.qualified,p:Math.round(kpis.qualified/kpis.total*100)},{s:'Test Drive',n:Math.round(kpis.qualified*.6),p:Math.round(kpis.qualified*.6/kpis.total*100)},{s:'Converted',n:kpis.converted,p:parseFloat(kpis.convRate)}];
+  document.getElementById('funnel-steps').innerHTML=funnelData.map((f,i)=>`<div class="funnel-step"><div class="fn-lbl">${f.s}</div><div class="fn-bar" style="width:${Math.max(f.p,15)}%;background:${fnColors[i]}"><div class="fn-txt" style="color:${fnTextColors[i]}">${f.n} (${f.p}%)</div></div></div>`).join('');
+  document.getElementById('agent-perf').innerHTML=agents.map(a=>`<tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:26px;height:26px;border-radius:50%;background:${a.col}22;border:1px solid ${a.col}44;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:${a.col}">${a.i}</div><span style="font-size:12px;font-weight:700${a.n==='Ram Swagath'?';color:var(--green)':''}">${a.n}${a.n==='Ram Swagath'?' ⭐':''}</span></div></td><td style="font-family:var(--mono);font-size:12px">${a.a}</td><td style="font-family:var(--mono);font-size:12px">${a.c}</td><td style="font-family:var(--mono);font-size:12px">${a.q}</td><td style="font-family:var(--mono);font-size:12px">${a.cv}</td><td style="font-family:var(--mono);font-size:12px;font-weight:700;color:${a.cv/a.a>.2?'var(--green)':'var(--amber)'}">${(a.cv/a.a*100).toFixed(1)}%</td><td style="font-weight:700;font-size:11px;color:${a.tr.startsWith('+')?'var(--green)':'var(--red)'}">${a.tr}</td><td>${'⭐'.repeat(a.cv/a.a>.2?5:a.cv/a.a>.15?4:3)}</td></tr>`).join('');
+}
+
+// MODAL
+function openModal(){document.getElementById('add-modal').classList.add('open');}
+function closeModal(){document.getElementById('add-modal').classList.remove('open');}
+function submitLead(){
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  const source=document.getElementById('f-source').value;
+  if(!name||!phone){toast('Name and phone are required','err');return;}
+  const lead=API.addLead({name,phone,email:document.getElementById('f-email').value,source,car:document.getElementById('f-car').value,budget:document.getElementById('f-budget').value,agent:document.getElementById('f-agent').value,location:document.getElementById('f-loc').value,notes:document.getElementById('f-notes').value,finance:false,hot:false,note:document.getElementById('f-notes').value});
+  closeModal();
+  toast(`Lead created: ${name} (Score: ${lead.score})`,'ok');
+  renderTable();
+  renderNotifications();
+  ['f-name','f-phone','f-email','f-car','f-budget','f-loc','f-notes'].forEach(id=>document.getElementById(id).value='');
+}
+
+// NOTIFICATIONS
+function renderNotifications(){
+  const unread=DB.notifications.filter(n=>!n.read).length;
+  const pip=document.getElementById('notif-pip');
+  if(pip) pip.style.display=unread>0?'block':'none';
+  const icoMap={escalation:{bg:'rgba(255,92,92,.15)',ic:'⚠',col:'var(--red)'},duplicate:{bg:'rgba(255,181,71,.15)',ic:'◎',col:'var(--amber)'},workload:{bg:'rgba(167,139,250,.15)',ic:'⚡',col:'var(--purple)'},new:{bg:'rgba(0,217,126,.15)',ic:'★',col:'var(--green)'}};
+  document.getElementById('notif-list').innerHTML=DB.notifications.slice(0,5).map(n=>{
+    const ico=icoMap[n.type]||icoMap.new;
+    return `<div class="np-item" style="${!n.read?'background:rgba(255,255,255,.02)':''}" onclick="n_read(${n.id})"><div class="np-ico" style="background:${ico.bg};color:${ico.col}">${ico.ic}</div><div><div class="np-msg">${n.msg}</div><div class="np-ts">${n.ts}</div></div></div>`;
+  }).join('');
+}
+function n_read(id){const n=DB.notifications.find(x=>x.id===id);if(n)n.read=true;renderNotifications();}
+function markAllRead(){DB.notifications.forEach(n=>n.read=true);renderNotifications();toast('All notifications read','ok');}
+function toggleNotif(){notifOpen=!notifOpen;document.getElementById('notif-panel').classList.toggle('open',notifOpen);}
+document.addEventListener('click',e=>{if(notifOpen&&!e.target.closest('#notif-btn')&&!e.target.closest('#notif-panel')){notifOpen=false;document.getElementById('notif-panel').classList.remove('open');}});
+
+// EXPORT
+function exportCSV(){
+  const rows=[['ID','Name','Phone','Email','Source','Car','Budget','Status','Score','Agent'],...DB.leads.map(l=>[l.id,l.name,l.phone,l.email,l.source,l.car,l.budget,l.status,l.score,l.agent])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='leadpulse_leads.csv';a.click();
+  toast('CSV exported!','ok');
+}
+
+// INIT
+renderTable();
+renderNotifications();
+document.getElementById('nb-hot').textContent=DB.leads.filter(l=>l.hot).length;
+document.getElementById('nb-mine').textContent=DB.leads.filter(l=>l.agent==='Ram Swagath').length;
+document.getElementById('nb-new').textContent=DB.leads.filter(l=>l.status==='New').length;
+openLead(1);
+document.getElementById('call-followup').value=new Date(Date.now()+86400000).toISOString().split('T')[0];
+</script>
